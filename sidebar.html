@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Google Sans', Roboto, Arial, sans-serif;
+      font-size: 13px;
+      color: #202124;
+      padding: 16px;
+      background: #fff;
+    }
+
+    h2 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      color: #202124;
+    }
+
+    /* --- Sections --- */
+    .section {
+      margin-bottom: 20px;
+    }
+
+    /* --- Inputs & Buttons --- */
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      border-color: #1a73e8;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .input-row input { flex: 1; }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #1557b0; }
+
+    .btn-danger {
+      background: #d93025;
+      color: #fff;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .btn-danger:hover:not(:disabled) { background: #b3261e; }
+
+    .btn-warning {
+      background: #e8710a;
+      color: #fff;
+      width: 100%;
+    }
+    .btn-warning:hover:not(:disabled) { background: #c75d00; }
+
+    .btn-text {
+      background: none;
+      color: #1a73e8;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-text:hover { background: #f1f3f4; }
+
+    /* --- Device Card --- */
+    .card {
+      background: #f8f9fa;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .card-header {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dadce0;
+    }
+
+    .card-section {
+      margin-bottom: 10px;
+    }
+    .card-section:last-child { margin-bottom: 0; }
+
+    .card-section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #5f6368;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      font-size: 12px;
+    }
+    .info-label {
+      color: #5f6368;
+    }
+    .info-value {
+      font-weight: 500;
+      text-align: right;
+      max-width: 60%;
+      word-break: break-word;
+    }
+
+    /* --- Safety Indicators --- */
+    .safety {
+      margin: 12px 0;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .safety-ok {
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #ceead6;
+    }
+    .safety-warn {
+      background: #fef7e0;
+      color: #b05a00;
+      border: 1px solid #fdd663;
+    }
+    .safety-block {
+      background: #fce8e6;
+      color: #c5221f;
+      border: 1px solid #f5c6cb;
+    }
+
+    .safety-icon { font-size: 16px; }
+
+    /* --- Status Messages --- */
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .status-success {
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .status-error {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    /* --- Spinner --- */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #dadce0;
+      border-top: 2px solid #1a73e8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- Settings link --- */
+    .settings-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    /* --- Divider --- */
+    hr {
+      border: none;
+      border-top: 1px solid #dadce0;
+      margin: 16px 0;
+    }
+
+    /* --- Confirm overlay --- */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .confirm-overlay.active {
+      display: flex;
+    }
+    .confirm-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      max-width: 260px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .confirm-box p {
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .confirm-actions button {
+      min-width: 80px;
+    }
+    .btn-cancel {
+      background: #f1f3f4;
+      color: #202124;
+    }
+    .btn-cancel:hover { background: #e0e0e0; }
+  </style>
+</head>
+<body>
+
+  <!-- ========== API KEY SETUP ========== -->
+  <div id="setup-view">
+    <h2>SimpleMDM Setup</h2>
+    <p style="color:#5f6368; margin-bottom:12px; font-size:12px;">
+      Enter your SimpleMDM API key to get started. You can find it in SimpleMDM under Settings &rarr; API.
+    </p>
+    <input type="text" id="api-key-input" placeholder="Paste your API key here">
+    <div style="margin-top:10px;">
+      <button class="btn-primary" onclick="saveApiKey()">Save API Key</button>
+    </div>
+    <div id="setup-status"></div>
+  </div>
+
+  <!-- ========== MAIN VIEW ========== -->
+  <div id="main-view" style="display:none;">
+    <div class="settings-bar">
+      <button class="btn-text" onclick="showSettings()">Settings</button>
+    </div>
+
+    <!-- Search -->
+    <div class="section">
+      <h2>Search Device</h2>
+      <div class="input-row">
+        <input type="text" id="serial-input" placeholder="Enter serial number"
+               onkeydown="if(event.key==='Enter') doSearch()">
+        <button class="btn-primary" id="search-btn" onclick="doSearch()">Search</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" style="display:none; text-align:center; padding:20px; color:#5f6368;">
+      <span class="spinner"></span> Searching...
+    </div>
+
+    <!-- Not Found -->
+    <div id="not-found" style="display:none;" class="section">
+      <div class="status-msg status-error">
+        No device found for the serial number entered. Check the serial and try again.
+      </div>
+    </div>
+
+    <!-- Device Card -->
+    <div id="device-card" style="display:none;">
+      <div class="card">
+        <div class="card-header" id="card-title"></div>
+
+        <!-- Sheet Data -->
+        <div class="card-section" id="sheet-section">
+          <div class="card-section-title">Spreadsheet Info</div>
+          <div id="sheet-info"></div>
+        </div>
+
+        <!-- MDM Data -->
+        <div class="card-section" id="mdm-section">
+          <div class="card-section-title">SimpleMDM Info</div>
+          <div id="mdm-info"></div>
+        </div>
+      </div>
+
+      <!-- Safety Indicators -->
+      <div id="safety-indicators"></div>
+
+      <!-- Action Buttons -->
+      <div id="action-buttons" style="margin-top:12px;">
+        <button class="btn-danger" id="wipe-btn" onclick="confirmAction('wipe')">Wipe Device</button>
+        <button class="btn-warning" id="lock-btn" onclick="confirmAction('lock')">Lock Device</button>
+      </div>
+
+      <!-- Action Status -->
+      <div id="action-status"></div>
+    </div>
+
+    <!-- Settings panel (hidden by default) -->
+    <div id="settings-panel" style="display:none;">
+      <hr>
+      <h2>Settings</h2>
+      <p style="color:#5f6368; font-size:12px; margin-bottom:8px;">Update or remove your SimpleMDM API key.</p>
+      <input type="text" id="update-key-input" placeholder="New API key">
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn-primary" onclick="updateApiKey()">Update</button>
+        <button class="btn-cancel" onclick="removeApiKey()">Remove Key</button>
+      </div>
+      <div id="settings-status" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ========== CONFIRM DIALOG ========== -->
+  <div id="confirm-overlay" class="confirm-overlay">
+    <div class="confirm-box">
+      <p id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" onclick="cancelAction()">Cancel</button>
+        <button class="btn-danger" id="confirm-btn" onclick="executeAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // --- State ---
+  var currentDevice = null;   // SimpleMDM device data
+  var currentSheet = null;    // Sheet row data
+  var pendingAction = null;   // 'wipe' or 'lock'
+
+  // --- Init: check if API key exists ---
+  google.script.run
+    .withSuccessHandler(function(key) {
+      if (key) {
+        showMainView();
+      } else {
+        showSetupView();
+      }
+    })
+    .withFailureHandler(function() { showSetupView(); })
+    .getApiKey();
+
+  // --- View switching ---
+  function showSetupView() {
+    document.getElementById('setup-view').style.display = '';
+    document.getElementById('main-view').style.display = 'none';
+  }
+
+  function showMainView() {
+    document.getElementById('setup-view').style.display = 'none';
+    document.getElementById('main-view').style.display = '';
+  }
+
+  // --- API Key ---
+  function saveApiKey() {
+    var key = document.getElementById('api-key-input').value.trim();
+    if (!key) {
+      showMsg('setup-status', 'Please enter an API key.', true);
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function() {
+        showMainView();
+      })
+      .withFailureHandler(function(err) {
+        showMsg('setup-status', err.message, true);
+      })
+      .setApiKey(key);
+  }
+
+  function showSettings() {
+    var panel = document.getElementById('settings-panel');
+    panel.style.display = panel.style.display === 'none' ? '' : 'none';
+  }
+
+  function updateApiKey() {
+    var key = document.getElementById('update-key-input').value.trim();
+    if (!key) {
+      showMsg('settings-status', 'Please enter a key.', true);
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function() {
+        document.getElementById('update-key-input').value = '';
+        showMsg('settings-status', 'API key updated.', false);
+      })
+      .withFailureHandler(function(err) {
+        showMsg('settings-status', err.message, true);
+      })
+      .setApiKey(key);
+  }
+
+  function removeApiKey() {
+    google.script.run
+      .withSuccessHandler(function() {
+        showSetupView();
+        document.getElementById('api-key-input').value = '';
+      })
+      .clearApiKey();
+  }
+
+  // --- Search ---
+  function doSearch() {
+    var serial = document.getElementById('serial-input').value.trim();
+    if (!serial) return;
+
+    // Reset UI
+    document.getElementById('device-card').style.display = 'none';
+    document.getElementById('not-found').style.display = 'none';
+    document.getElementById('action-status').innerHTML = '';
+    document.getElementById('loading').style.display = '';
+    document.getElementById('search-btn').disabled = true;
+
+    currentDevice = null;
+    currentSheet = null;
+
+    var done = { mdm: false, sheet: false };
+    var mdmResult = null;
+    var sheetResult = null;
+
+    function checkDone() {
+      if (!done.mdm || !done.sheet) return;
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('search-btn').disabled = false;
+
+      // If neither found anything
+      if ((!mdmResult || !mdmResult.found) && (!sheetResult || !sheetResult.found)) {
+        document.getElementById('not-found').style.display = '';
+        return;
+      }
+
+      currentDevice = (mdmResult && mdmResult.found) ? mdmResult : null;
+      currentSheet = (sheetResult && sheetResult.found) ? sheetResult : null;
+
+      renderDeviceCard();
+    }
+
+    // Fetch from SimpleMDM
+    google.script.run
+      .withSuccessHandler(function(result) {
+        console.log('MDM result:', JSON.stringify(result));
+        mdmResult = result;
+        done.mdm = true;
+        checkDone();
+      })
+      .withFailureHandler(function(err) {
+        console.error('MDM lookup failed:', err.message);
+        mdmResult = { found: false, error: err.message };
+        done.mdm = true;
+        checkDone();
+      })
+      .searchDevice(serial);
+
+    // Fetch from sheet
+    google.script.run
+      .withSuccessHandler(function(result) {
+        console.log('Sheet result:', JSON.stringify(result));
+        sheetResult = result;
+        done.sheet = true;
+        checkDone();
+      })
+      .withFailureHandler(function(err) {
+        console.error('Sheet lookup failed:', err.message);
+        sheetResult = { found: false, error: err.message };
+        done.sheet = true;
+        checkDone();
+      })
+      .getSheetData(serial);
+  }
+
+  // --- Render device card ---
+  function renderDeviceCard() {
+    var card = document.getElementById('device-card');
+    card.style.display = '';
+
+    // Title
+    var title = '';
+    if (currentSheet) {
+      title = currentSheet.serial;
+      if (currentSheet.assignedTo) title += ' — ' + currentSheet.assignedTo;
+    } else if (currentDevice) {
+      title = currentDevice.serial_number || currentDevice.name;
+    }
+    document.getElementById('card-title').textContent = title;
+
+    // Sheet info
+    var sheetEl = document.getElementById('sheet-info');
+    var sheetSection = document.getElementById('sheet-section');
+    if (currentSheet) {
+      sheetSection.style.display = '';
+      sheetEl.innerHTML =
+        infoRow('Assigned To', currentSheet.assignedTo) +
+        infoRow('Status', currentSheet.status) +
+        infoRow('Ownership', currentSheet.ownership) +
+        infoRow('Type', currentSheet.type) +
+        infoRow('Date Assigned', currentSheet.dateAssigned) +
+        infoRow('Returned', currentSheet.returned);
+    } else {
+      sheetSection.style.display = 'none';
+    }
+
+    // MDM info
+    var mdmEl = document.getElementById('mdm-info');
+    var mdmSection = document.getElementById('mdm-section');
+    if (currentDevice) {
+      mdmSection.style.display = '';
+      mdmEl.innerHTML =
+        infoRow('Device Name', currentDevice.name) +
+        infoRow('Model', currentDevice.model) +
+        infoRow('Serial', currentDevice.serial_number) +
+        infoRow('Enrollment', currentDevice.enrollment_status) +
+        infoRow('OS Version', currentDevice.os_version) +
+        infoRow('Last Seen', formatDate(currentDevice.last_seen_at));
+    } else {
+      mdmSection.style.display = 'none';
+    }
+
+    // Safety indicators + enable/disable wipe button
+    var canWipe = renderSafety();
+
+    // Action buttons visibility
+    document.getElementById('action-buttons').style.display = currentDevice ? '' : 'none';
+    document.getElementById('wipe-btn').disabled = !canWipe;
+  }
+
+  function infoRow(label, value) {
+    return '<div class="info-row"><span class="info-label">' + esc(label) +
+      '</span><span class="info-value">' + esc(value || '—') + '</span></div>';
+  }
+
+  // --- Safety indicators (returns true if wipe is allowed) ---
+  function renderSafety() {
+    var el = document.getElementById('safety-indicators');
+    var html = '';
+    var canWipe = true;
+
+    if (!currentDevice) {
+      html += safetyBadge('block', '&#10007;', 'Not found in SimpleMDM — cannot send remote commands.');
+      el.innerHTML = html;
+      return false;
+    }
+
+    if (currentDevice.enrollment_status !== 'enrolled') {
+      html += safetyBadge('warn', '&#9888;', 'Device is not currently enrolled (status: ' + esc(currentDevice.enrollment_status) + ').');
+    }
+
+    if (!currentSheet) {
+      html += safetyBadge('block', '&#10007;', 'Not found in spreadsheet — wipe blocked. Device must be tracked in the sheet.');
+      el.innerHTML = html;
+      return false;
+    }
+
+    var status = (currentSheet.status || '').trim();
+    var ownership = (currentSheet.ownership || '').trim().toLowerCase();
+
+    if (status === 'Returned' || status === 'Locked') {
+      html += safetyBadge('ok', '&#10003;', 'Status is "' + esc(status) + '" — safe to wipe.');
+    } else {
+      html += safetyBadge('block', '&#10007;', 'Status is "' + esc(status) + '" — must be "Returned" to wipe.');
+      canWipe = false;
+    }
+
+    if (ownership === 'donated') {
+      html += safetyBadge('block', '&#10007;', 'Ownership is "Donated" — wiping blocked.');
+      canWipe = false;
+    }
+
+    el.innerHTML = html;
+    return canWipe;
+  }
+
+  function safetyBadge(level, icon, text) {
+    return '<div class="safety safety-' + level + '"><span class="safety-icon">' + icon + '</span>' + text + '</div>';
+  }
+
+  // --- Actions ---
+  function confirmAction(action) {
+    // Block if wipe button is disabled
+    if (action === 'wipe' && document.getElementById('wipe-btn').disabled) return;
+    pendingAction = action;
+    var serial = currentDevice ? currentDevice.serial_number : '?';
+    var msg = '';
+    if (action === 'wipe') {
+      msg = 'Are you sure you want to WIPE device ' + serial + '? This will erase all data and cannot be undone.';
+    } else {
+      msg = 'Are you sure you want to LOCK device ' + serial + '?';
+    }
+    document.getElementById('confirm-message').textContent = msg;
+    document.getElementById('confirm-btn').className = action === 'wipe' ? 'btn-danger' : 'btn-warning';
+    document.getElementById('confirm-btn').textContent = action === 'wipe' ? 'Wipe' : 'Lock';
+    document.getElementById('confirm-overlay').classList.add('active');
+  }
+
+  function cancelAction() {
+    pendingAction = null;
+    document.getElementById('confirm-overlay').classList.remove('active');
+  }
+
+  function executeAction() {
+    document.getElementById('confirm-overlay').classList.remove('active');
+    if (!currentDevice || !pendingAction) return;
+
+    var action = pendingAction;
+    pendingAction = null;
+
+    // Disable buttons
+    document.getElementById('wipe-btn').disabled = true;
+    document.getElementById('lock-btn').disabled = true;
+    document.getElementById('action-status').innerHTML =
+      '<div class="status-msg" style="background:#e8eaed; color:#5f6368;"><span class="spinner"></span> Sending ' + action + ' command...</div>';
+
+    var serial = currentDevice.serial_number;
+    var deviceId = currentDevice.id;
+
+    var handler = {
+      success: function(result) {
+        document.getElementById('wipe-btn').disabled = false;
+        document.getElementById('lock-btn').disabled = false;
+        document.getElementById('action-status').innerHTML =
+          '<div class="status-msg status-success">' + esc(result.message) + '</div>';
+        // Re-fetch sheet data to show updated status
+        google.script.run
+          .withSuccessHandler(function(s) {
+            if (s && s.found) {
+              currentSheet = s;
+              renderDeviceCard();
+            }
+          })
+          .getSheetData(serial);
+      },
+      failure: function(err) {
+        document.getElementById('wipe-btn').disabled = false;
+        document.getElementById('lock-btn').disabled = false;
+        document.getElementById('action-status').innerHTML =
+          '<div class="status-msg status-error">' + esc(err.message) + '</div>';
+      }
+    };
+
+    if (action === 'wipe') {
+      google.script.run
+        .withSuccessHandler(handler.success)
+        .withFailureHandler(handler.failure)
+        .wipeDevice(deviceId, serial);
+    } else {
+      google.script.run
+        .withSuccessHandler(handler.success)
+        .withFailureHandler(handler.failure)
+        .lockDevice(deviceId, serial);
+    }
+  }
+
+  // --- Utilities ---
+  function esc(str) {
+    if (!str) return '';
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return '';
+    try {
+      var d = new Date(isoStr);
+      return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() +
+        ' ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    } catch(e) {
+      return isoStr;
+    }
+  }
+
+  function showMsg(elId, msg, isError) {
+    var el = document.getElementById(elId);
+    el.innerHTML = '<div class="status-msg ' + (isError ? 'status-error' : 'status-success') + '">' + esc(msg) + '</div>';
+  }
+</script>
+</body>
+</html>
